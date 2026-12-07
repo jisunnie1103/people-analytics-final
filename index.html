@@ -35,13 +35,25 @@ p .acc,.key .acc{color:var(--accent-dk)}
 .rule{border:0;border-top:1.5px solid var(--rule);margin:20px 0}
 .btn{font:inherit;font-size:15px;font-weight:700;border:1.5px solid var(--ink);border-radius:999px;padding:8px 18px;background:transparent;color:var(--ink);cursor:pointer;min-height:44px}
 .btn.on{background:var(--ink);color:var(--card)}
+.btn,.tabs button,.tpick button{transition:background .15s,color .15s,box-shadow .15s}
+.btn:hover:not(:disabled),.tabs button:hover{background:#ECE7DE}
+.btn.on:hover:not(:disabled){background:#000;color:var(--card)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.tpick button:hover{box-shadow:0 0 0 3px #ECE7DE}
+.chip{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13.5px;font-weight:700;background:#ECE7DE;color:#232323;line-height:1.6}
+.chip.cut{background:#F6DCD2;color:#8F3520}
+.chip.ink{background:#E2DED7;color:#232323}
+@keyframes flash{0%{background:#F6DCD2}100%{background:#fff}}
+.badge.flash{animation:flash 1.2s ease-out}
+@media (prefers-reduced-motion:reduce){.badge.flash{animation:none}}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .between{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
 .key{background:var(--accent-soft);border-radius:14px;padding:12px 16px;margin-top:18px}
 .key b{display:block;font-size:14px}
-.badge{border:2px dashed var(--ink);border-radius:16px;padding:12px 20px;text-align:center;background:#fff;display:inline-block}
-.badge strong{display:block;font-size:22px;font-weight:900}
+.badge{border:0;border-left:5px solid var(--ink);border-radius:4px 12px 12px 4px;padding:12px 18px;text-align:left;background:#fff;display:inline-block;max-width:100%}
+.badge strong{display:block;font-size:20px;font-weight:900}
+.badge strong::before{content:"■ ";color:var(--accent-dk);font-size:14px;vertical-align:2px}
 table{width:100%;border-collapse:collapse;font-size:15.5px;margin:10px 0}
 th{text-align:left;font-weight:700;border-bottom:1.5px solid var(--rule);padding:8px}
 td{border-bottom:1px solid var(--hair);padding:9px 8px;vertical-align:middle}
@@ -52,7 +64,7 @@ td{border-bottom:1px solid var(--hair);padding:9px 8px;vertical-align:middle}
 .chairs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;align-items:end}
 @media (max-width:640px){.chairs{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .chair{font:inherit;background:none;border:0;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);border-radius:12px;cursor:pointer}
-.chair[disabled]{cursor:default}
+.chair[disabled],div.chair{cursor:default}
 .chair .nm{font-size:13px;font-weight:700}
 #pChairs .chair .small{min-height:38px;display:block;text-align:center}
 .chair.gone .nm{color:var(--ink2)}
@@ -75,7 +87,8 @@ td{border-bottom:1px solid var(--hair);padding:9px 8px;vertical-align:middle}
 .big small{font-size:15px;font-weight:700}
 .pat{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center;margin:8px 0}
 .pat .cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
-.pat .cells span{height:32px;border-radius:8px;background:var(--grid);color:var(--ink2);font-size:14px;font-weight:700;display:grid;place-items:center}
+.pat .cells{border-bottom:2px solid var(--grid);padding-bottom:4px}
+.pat .cells span{height:30px;border-radius:4px;background:transparent;color:#8C877F;font-size:14px;font-weight:700;display:grid;place-items:center}
 .pat .cells span.sel{background:var(--ink);color:var(--card)}
 .pat .cells span.sel.cut{background:var(--accent-dk)}
 .edge{border-left:4px solid var(--accent);background:#fff;border-radius:0 14px 14px 0;padding:12px 16px;margin-top:12px}
@@ -83,7 +96,7 @@ td{border-bottom:1px solid var(--hair);padding:9px 8px;vertical-align:middle}
 .range{position:relative;height:12px;border-radius:6px;background:var(--grid);margin:10px 0 4px}
 .range i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--muted)}
 .range b{position:absolute;top:-3px;width:4px;height:18px;border-radius:2px;background:var(--accent-dk)}
-.dist{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1.5px solid var(--ink);margin-top:8px}
+.dist{display:flex;height:30px;border-radius:4px;overflow:hidden;margin-top:8px}
 .dist div{display:flex;align-items:center;padding-left:10px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}
 .months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
 .months div{text-align:center;font-size:11px;color:var(--ink2)}
@@ -91,9 +104,9 @@ td{border-bottom:1px solid var(--hair);padding:9px 8px;vertical-align:middle}
 .months .past i{background:var(--ink)}.months .now i{background:var(--accent)}.months .now{color:var(--accent-dk);font-weight:900}
 .tpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 @media (max-width:640px){.tpick{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.tpick button{font:inherit;text-align:left;border:1.5px solid #232323;border-radius:14px;background:#fff;color:#232323;padding:10px 12px;cursor:pointer;min-height:64px;display:flex;flex-direction:column;gap:4px}
+.tpick > button,.tpick > div{font:inherit;text-align:left;border:1.5px solid #232323;border-radius:14px;background:#fff;color:#232323;padding:10px 12px;cursor:pointer;min-height:64px;display:flex;flex-direction:column;gap:4px}
 .tpick button[aria-checked=true]{background:#232323;color:#FBF8F2}
-.tpick button.mine{border:2px dashed #B3442B;cursor:default;background:#FBF8F2}
+.tpick > div.mine{border:0;border-left:5px solid #B3442B;border-radius:4px 14px 14px 4px;cursor:default;background:#F6DCD2}
 .tpick button:focus-visible{outline:3px solid #232323;outline-offset:2px}
 .tpick .dots{display:flex;gap:4px;align-items:center}
 .tpick .dots i{display:inline-block;width:22px;height:8px;border-radius:4px}
@@ -475,6 +488,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-go]'); i
 function renderGuess(){
   $('#guessChairs').innerHTML = ROLES.map((r,i)=>{ const p=st.guess.has(i); return `<button type="button" class="chair ${p?'pick gone':''}" data-c="${i}" aria-pressed="${p}" aria-label="${r} 자리${p?' — 빈다고 고름':''}">${chairSVG(!p)}<span class="nm">${r}</span></button>`; }).join('');
   $('#guessN').textContent = st.guess.size + '개';
+  $('#guessReset').disabled = st.guess.size===0;
 }
 $('#guessChairs').addEventListener('click', e=>{ const b=e.target.closest('.chair'); if(!b) return; const i=+b.dataset.c; st.guess.has(i)?st.guess.delete(i):st.guess.add(i); renderGuess(); $(`#guessChairs [data-c="${i}"]`).focus(); });
 $('#guessReset').onclick = ()=>{ st.guess.clear(); renderGuess(); $('#reveal').hidden=true; };
@@ -524,6 +538,7 @@ function renderAvgChart(team){
 }
 function renderCase(){
   const c = C[st.caseIdx]; renderGrid();
+  $$('[data-pick]').forEach(b=>{ const k=b.dataset.pick; const on=(k==='most'&&st.caseIdx===mostI)||(k==='best'&&st.caseIdx===bestI); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
   $('#caseTitle').textContent = `사건 #${String(st.caseIdx+1).padStart(3,'0')} · 부서 코드 ${c.dept}`;
   $('#caseMeta').textContent = `부임 관측 월 ${c.sm} · 후임: ${c.firstInt?'내부 승진 첫 팀장':'그 외(외부·경험자)'} · 부서 코드는 무작위 코드이며 팀 이름이 아님`;
   $('#caseExit').innerHTML = c.exit12 + '<small>명</small>';
@@ -540,8 +555,8 @@ function renderClues(){
   const bar = (v,col,lab,cnt)=>`<div style="display:grid;grid-template-columns:34px 1fr 52px;gap:8px;align-items:center;margin-top:6px"><span class="small" style="font-weight:700;color:#232323">${lab}</span><div style="height:18px;border-radius:6px;background:#ECE7DE;position:relative" role="img" aria-label="${lab} ${pct(v,0)}, ${cnt}"><i style="position:absolute;left:0;top:0;bottom:0;width:${Math.max(v*100,1.5)}%;border-radius:6px;background:${col}"></i></div><b style="font-size:18px;font-weight:900;text-align:right">${pct(v,0)}</b></div><div class="small" style="padding-left:42px">${cnt}</div>`;
   $('#mirror').innerHTML = `<div class="small" style="margin:6px 0">사건 #${String(st.caseIdx+1).padStart(3,'0')} · 막대는 0~100% 같은 눈금</div>` + rows.map(([n,k,d,easy,worse])=>{ const [a,b]=m[k]; if(a==null||b==null) return `<p class="small">${n}: 관측 부족</p>`;
     const dp = Math.round((b-a)*100); const cut = dp*worse>2; const same = Math.abs(dp)<=2;
-    const badge = same ? `<span class="small" style="font-weight:700;border:1.5px solid #8C877F;border-radius:999px;padding:1px 10px;color:#55524D">거의 같음</span>`
-      : `<span style="font-size:14.5px;font-weight:900;border-radius:999px;padding:2px 12px;${cut?'background:#B3442B;color:#FBF8F2':'background:#232323;color:#FBF8F2'}">${dp>0?'▲':'▼'} ${Math.abs(dp)}%p${cut?' · 단절 방향':''}</span>`;
+    const badge = same ? `<span class="chip">＝ 거의 같음</span>`
+      : `<span class="chip ${cut?'cut':'ink'}">${dp>0?'▲':'▼'} ${Math.abs(dp)}%p${cut?' · 단절 방향':''}</span>`;
     return `<div data-mk="${['adopt','reject','deleg'].indexOf(k)}" style="margin:14px 0 4px;padding:10px 8px 6px;border-top:1px solid #DCD6CC;border-radius:10px;transition:background .2s"><div><span><b style="font-size:17px">${easy}</b> <span class="small">(${n} · ${d})</span></span><div style="margin-top:6px">${badge}</div></div>
      ${bar(a,'#8C877F','전임',cntTxt(k, c.cnt[k][0]))}${bar(b, cut?'#B3442B':'#232323','후임',cntTxt(k, c.cnt[k][1]))}</div>`; }).join('') + `<p class="small" style="margin:8px 0 0">빨간 배지 = 전임보다 팀원 쪽 권한이 줄어든 방향(채택↓ · 반려↑ · 전결↓)</p>`;
   const W=420,H=300,L=40,R=10,T=12,Bm=34;
@@ -658,12 +673,12 @@ function renderCompare(){
   if (!st.typeMeans || st.typeMeansFi!==st.fi){ st.typeMeans={}; st.typeMeansFi=st.fi; Object.keys(TYPES).forEach(t=>{ st.typeMeans[t] = t===R.type ? R.sim.mean : simLv(TYPES[t].rep, st.fi).mean; }); }
   const dotCol = l => l==='단절'?'#B3442B':(l==='중간'?'#8C877F':'#232323');
   $('#typePick').innerHTML = Object.keys(TYPES).map(t=>{ const mine=t===R.type, on=t===st.cmp; const lv = mine?R.lv:TYPES[t].rep;
-    return `<button type="button" role="radio" aria-checked="${on}" ${mine?'aria-disabled="true"':''} class="${mine?'mine':''}" data-t="${t}" aria-label="${t}${mine?' (내 유형)':''}, 평균 ${st.typeMeans[t].toFixed(2)}개">
+    const tagN = mine?'div':'button'; return `<${tagN} ${mine?'':'type="button" role="radio"'} ${mine?'':`aria-checked="${on}"`} class="${mine?'mine':''}" data-t="${t}" aria-label="${t}${mine?' (내 유형)':''}, 평균 ${st.typeMeans[t].toFixed(2)}개">
       <span class="between" style="width:100%"><b style="font-size:15.5px">${t}</b><span style="font-size:13px;font-weight:700;${mine?'color:#B3442B':''}">${mine?'내 유형':(on?'비교 중':'')}</span></span>
-      <span class="between" style="width:100%"><span class="dots" aria-hidden="true">${lv.map(l=>`<i style="background:${on&&!mine&&l!=='단절'?'#FBF8F2':dotCol(l)}"></i>`).join('')}</span><span style="font-size:14.5px;font-weight:900">약 ${st.typeMeans[t].toFixed(2)}개</span></span></button>`; }).join('');
+      <span class="between" style="width:100%"><span class="dots" aria-hidden="true">${lv.map(l=>`<i style="background:${on&&!mine&&l!=='단절'?'#FBF8F2':dotCol(l)}"></i>`).join('')}</span><span style="font-size:14.5px;font-weight:900">약 ${st.typeMeans[t].toFixed(2)}개</span></span></${tagN}>`; }).join('');
   const O = simLv(TYPES[st.cmp].rep, st.fi);
   const col = (title, lv, s, mine, other) => `<div class="panel"><div class="between"><b style="font-size:18px;font-weight:900">${title}</b></div>
-    <div class="row" style="margin:8px 0;gap:6px">${lv.map((l,k)=>`<span class="small" style="border:1.5px solid #232323;border-radius:999px;padding:1px 10px;font-weight:700;${l==='단절'?'background:#B3442B;color:#fff;border-color:#B3442B':''}">${PART[k]} · ${l}</span>`).join('')}</div>
+    <div class="row" style="margin:8px 0;gap:6px">${lv.map((l,k)=>`<span class="chip ${l==='단절'?'cut':''}">${PART[k]} · ${l}</span>`).join('')}</div>
     <div class="chairs">${ROLES.map((r,i)=>{ const g=s.rep[i]>=0; const d=g!==(other.rep[i]>=0); return `<div class="chair ${g?'gone':''} ${d?'diff':''}">${chairSVG(!g,34)}<span class="nm" style="font-size:12.5px">${r}</span></div>`; }).join('')}</div>
     <div class="small">대표 경로(같은 난수): 12개월 뒤 ${s.rep.filter(m=>m>=0).length}개 빔${ROLES.some((r,i)=>(s.rep[i]>=0)!==(other.rep[i]>=0))?' · 점선 = 두 경로에서 결과가 갈린 자리':' · 이번 대표 경로에서는 두 방식의 결과가 같음'}</div><hr style="border:0;border-top:1px solid #DCD6CC">
     <div class="small">1,000회 평균</div><div class="big" style="color:${mine?'#B3442B':'#232323'}">약 ${s.mean.toFixed(2)}<small>개</small></div>
@@ -682,7 +697,7 @@ function renderCompare(){
   $('#distTxt').textContent = `덜 빔 ${pL}% · 같음 ${pS}% · 더 빔 ${pM}%. 한 번만 재생하면 결과가 같게 나오는 경우가 많음 — 그래서 한 번의 결과보다 1,000번의 분포를 봄.`;
 }
 $('#typePick').addEventListener('click', e=>{ const b=e.target.closest('[data-t]'); if(!b || b.classList.contains('mine')) return; st.cmp=b.dataset.t; renderCompare(); $(`#typePick [data-t="${st.cmp}"]`).focus(); });
-$('#coachBtn').onclick = ()=>{ $('#coachBadge').hidden=false; };
+$('#coachBtn').onclick = ()=>{ const b=$('#coachBadge'); b.hidden=false; b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); $('#coachBtn').textContent='다시 계산해도 같음 · 아래 결과 참고'; b.setAttribute('tabindex','-1'); b.focus({preventScroll:true}); b.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'}); };
 
 /* ---------- S9 면담 카드 ---------- */
 $('#action').addEventListener('input', e=>{ $('#actionPrint').textContent = e.target.value; });
