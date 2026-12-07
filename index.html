@@ -87,6 +87,15 @@ td{border-bottom:1px solid var(--hair);padding:9px 8px;vertical-align:middle}
 .months div{text-align:center;font-size:11px;color:var(--ink2)}
 .months i{display:block;height:10px;border-radius:5px;background:var(--grid);margin-bottom:3px}
 .months .past i{background:var(--ink)}.months .now i{background:var(--accent)}.months .now{color:var(--accent-dk);font-weight:900}
+.tpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+@media (max-width:640px){.tpick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tpick button{font:inherit;text-align:left;border:1.5px solid #232323;border-radius:14px;background:#fff;color:#232323;padding:10px 12px;cursor:pointer;min-height:64px;display:flex;flex-direction:column;gap:4px}
+.tpick button[aria-checked=true]{background:#232323;color:#FBF8F2}
+.tpick button.mine{border:2px dashed #B3442B;cursor:default;background:#FBF8F2}
+.tpick button:focus-visible{outline:3px solid #232323;outline-offset:2px}
+.tpick .dots{display:flex;gap:4px;align-items:center}
+.tpick .dots i{display:inline-block;width:22px;height:8px;border-radius:4px}
+.chair.diff{outline:2px dashed #B3442B;outline-offset:2px;border-radius:10px}
 .cgrid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin-top:8px}
 @media (max-width:640px){.cgrid{grid-template-columns:repeat(10,minmax(0,1fr))}}
 .cgrid button{font:inherit;font-size:10.5px;font-weight:700;border:1.5px solid transparent;border-radius:7px;min-height:30px;padding:0;cursor:pointer}
@@ -306,7 +315,9 @@ input[type=text],textarea{width:100%;resize:vertical}
   <div class="lab">④ 성찰 · 다른 유형이었다면 · 같은 조건, 다른 운영 방식</div>
   <h2 id="h8a"></h2>
   <p class="sub">두 경로는 같은 난수를 씀. 운영 방식 외의 조건이 같으므로, 모형 안에서는 차이를 운영 방식에서 온 것으로 읽을 수 있음.</p>
-  <div class="row" style="margin-top:12px"><label for="cmpSel" class="lab">비교할 유형</label><select id="cmpSel"></select></div>
+  <div class="lab" style="margin-top:14px" id="pickLab">비교할 유형을 고름 · 카드의 숫자는 같은 조건에서 1,000번 돌린 평균 빈 의자</div>
+  <div class="small" style="margin-top:4px">막대 3칸 = 채택·결재·위임 순서 · <b style="color:#B3442B">빨강 단절</b> · <b style="color:#8C877F">회색 중간</b> · <b>검정 유지</b></div>
+  <div class="tpick" id="typePick" role="radiogroup" aria-labelledby="pickLab"></div>
   <div class="cols" style="margin-top:14px" id="cmpCols"></div>
   <div style="margin-top:20px;border-top:1.5px solid var(--rule);padding-top:12px">
    <div class="lab" style="color:var(--ink)" id="distLab"></div>
@@ -527,7 +538,7 @@ function renderClues(){
     const dp = Math.round((b-a)*100); const cut = dp*worse>2; const same = Math.abs(dp)<=2;
     const badge = same ? `<span class="small" style="font-weight:700;border:1.5px solid #8C877F;border-radius:999px;padding:1px 10px;color:#55524D">거의 같음</span>`
       : `<span style="font-size:13px;font-weight:900;border-radius:999px;padding:2px 12px;${cut?'background:#B3442B;color:#FBF8F2':'background:#232323;color:#FBF8F2'}">${dp>0?'▲':'▼'} ${Math.abs(dp)}%p${cut?' · 단절 방향':''}</span>`;
-    return `<div style="margin:14px 0 4px;padding-top:10px;border-top:1px solid #DCD6CC"><div class="between"><span><b style="font-size:16px">${easy}</b> <span class="small">(${n} · ${d})</span></span>${badge}</div>
+    return `<div data-mk="${['adopt','reject','deleg'].indexOf(k)}" style="margin:14px 0 4px;padding:10px 8px 6px;border-top:1px solid #DCD6CC;border-radius:10px;transition:background .2s"><div class="between"><span><b style="font-size:16px">${easy}</b> <span class="small">(${n} · ${d})</span></span>${badge}</div>
      ${bar(a,'#8C877F','전임',cntTxt(k, c.cnt[k][0]))}${bar(b, cut?'#B3442B':'#232323','후임',cntTxt(k, c.cnt[k][1]))}</div>`; }).join('') + `<p class="small" style="margin:8px 0 0">빨간 배지 = 전임보다 팀원 쪽 권한이 줄어든 방향(채택↓ · 반려↑ · 전결↓)</p>`;
   const W=420,H=300,L=40,R=10,T=12,Bm=34;
   const pts = C.map(x=>({dx:x.req[1]-x.req[0], dy:(x.mirror.adopt[1]??0)-(x.mirror.adopt[0]??0)}));
@@ -549,6 +560,7 @@ $('#quiz').addEventListener('click', e=>{ const b=e.target.closest('[data-q]'); 
   const raw=[(m.adopt[0]??0)-(m.adopt[1]??0),(m.reject[1]??0)-(m.reject[0]??0),(m.deleg[0]??0)-(m.deleg[1]??0)];
   if (Math.max(...raw.map(Math.abs))<0.03){ $('#quizAns').textContent='뚜렷한 변화 신호 없음 — 팀 맥락을 함께 확인함'; return; }
   const k = c.z.indexOf(Math.max(...c.z)); const right = (+b.dataset.q===k);
+  $$('#mirror [data-mk]').forEach(x=>{ x.style.background = (+x.dataset.mk===k)?'#F6DCD2':''; });
   $$('#quiz .btn').forEach((x,i)=>{ x.classList.toggle('on', i===k); x.style.outline = (i===+b.dataset.q && !right) ? '3px dashed #B3442B' : ''; x.setAttribute('aria-pressed', String(i===+b.dataset.q)); });
   $('#quizAns').textContent = (right?'맞음. ':'') + `이 팀에서 승계 120팀 대비 가장 크게 바뀐 것은 「${PART[k]}」임 (표준화 변화 ${fmt(c.z[k],2)}).`;
 });
@@ -569,14 +581,14 @@ function renderQuest(){
   $('#qNext').disabled = last ? st.ans.some(a=>a==null) : st.ans[q]==null;
 }
 $('#setup').addEventListener('click', e=>{ const b=e.target.closest('.opt'); if(!b) return; st.fi=+b.dataset.fi; renderQuest(); $('#qOpts .opt')?.focus(); });
-$('#qOpts').addEventListener('click', e=>{ const b=e.target.closest('.opt'); if(!b) return; st.ans[st.q]=+b.dataset.sc; renderQuest(); $(`#qOpts [data-sc="${b.dataset.sc}"]`).focus(); });
+$('#qOpts').addEventListener('click', e=>{ const b=e.target.closest('.opt'); if(!b) return; st.ans[st.q]=+b.dataset.sc; renderQuest(); $(`#qOpts [data-sc="${b.dataset.sc}"]`).focus(); if (st.q<8){ const q0=st.q; setTimeout(()=>{ if(st.q===q0){ st.q++; renderQuest(); $('#qOpts .opt').focus(); } }, reduce?0:320); } });
 $('#qPrev').onclick = ()=>{ if(st.q>0){ st.q--; renderQuest(); } };
 $('#qNext').onclick = ()=>{ if(st.q<8){ st.q++; renderQuest(); $('#qOpts .opt').focus(); } else { finish(); } };
 function finish(){
   const sums=[0,0,0]; ITEMS.forEach((it,i)=>sums[it[0]]+=st.ans[i]);
   const lv = sums.map(level); const type = typeOf(lv); const r = ridxOf(lv);
   st.res = { lv, type, ridx:r, sim: simLv(lv, st.fi) };
-  st.cmp = null; go('s6');
+  st.cmp = null; st.typeMeans = null; go('s6');
 }
 $('#redo').onclick = ()=>{ st.ans.fill(null); st.q=0; st.res=null; go('s4'); };
 
@@ -639,16 +651,21 @@ $('#pSkip').onclick = ()=>{ stopPlay(); const ex=st.res.sim.rep; month=11; $('#p
 function renderCompare(){
   const R = st.res; const others = Object.keys(TYPES).filter(t=>t!==R.type);
   if (!st.cmp){ st.cmp = others.reduce((a,b)=>Math.abs(ridxOf(TYPES[b].rep)-R.ridx)>Math.abs(ridxOf(TYPES[a].rep)-R.ridx)?b:a, others[0]); }
-  $('#cmpSel').innerHTML = others.map(t=>`<option ${t===st.cmp?'selected':''}>${t}</option>`).join('');
+  if (!st.typeMeans || st.typeMeansFi!==st.fi){ st.typeMeans={}; st.typeMeansFi=st.fi; Object.keys(TYPES).forEach(t=>{ st.typeMeans[t] = t===R.type ? R.sim.mean : simLv(TYPES[t].rep, st.fi).mean; }); }
+  const dotCol = l => l==='단절'?'#B3442B':(l==='중간'?'#8C877F':'#232323');
+  $('#typePick').innerHTML = Object.keys(TYPES).map(t=>{ const mine=t===R.type, on=t===st.cmp; const lv = mine?R.lv:TYPES[t].rep;
+    return `<button type="button" role="radio" aria-checked="${on}" ${mine?'aria-disabled="true"':''} class="${mine?'mine':''}" data-t="${t}" aria-label="${t}${mine?' (내 유형)':''}, 평균 ${st.typeMeans[t].toFixed(2)}개">
+      <span class="between" style="width:100%"><b style="font-size:14px">${t}</b><span style="font-size:11.5px;font-weight:700;${mine?'color:#B3442B':''}">${mine?'내 유형':(on?'비교 중':'')}</span></span>
+      <span class="between" style="width:100%"><span class="dots" aria-hidden="true">${lv.map(l=>`<i style="background:${on&&!mine&&l!=='단절'?'#FBF8F2':dotCol(l)}"></i>`).join('')}</span><span style="font-size:13px;font-weight:900">약 ${st.typeMeans[t].toFixed(2)}개</span></span></button>`; }).join('');
   const O = simLv(TYPES[st.cmp].rep, st.fi);
-  const col = (title, lv, s, mine) => `<div class="panel"><div class="between"><b style="font-size:17px;font-weight:900">${title}</b></div>
+  const col = (title, lv, s, mine, other) => `<div class="panel"><div class="between"><b style="font-size:17px;font-weight:900">${title}</b></div>
     <div class="row" style="margin:8px 0;gap:6px">${lv.map((l,k)=>`<span class="small" style="border:1.5px solid #232323;border-radius:999px;padding:1px 10px;font-weight:700;${l==='단절'?'background:#B3442B;color:#fff;border-color:#B3442B':''}">${PART[k]} · ${l}</span>`).join('')}</div>
-    <div class="chairs" style="grid-template-columns:repeat(5,minmax(0,1fr))">${ROLES.map((r,i)=>{ const g=s.rep[i]>=0; return `<div class="chair ${g?'gone':''}">${chairSVG(!g,34)}<span class="nm" style="font-size:11px">${r}</span></div>`; }).join('')}</div>
-    <div class="small">대표 경로(시드 고정): 12개월 뒤 ${s.rep.filter(m=>m>=0).length}개 빔</div><hr style="border:0;border-top:1px solid #DCD6CC">
+    <div class="chairs" style="grid-template-columns:repeat(5,minmax(0,1fr))">${ROLES.map((r,i)=>{ const g=s.rep[i]>=0; const d=g!==(other.rep[i]>=0); return `<div class="chair ${g?'gone':''} ${d?'diff':''}">${chairSVG(!g,34)}<span class="nm" style="font-size:11px">${r}</span></div>`; }).join('')}</div>
+    <div class="small">대표 경로(같은 난수): 12개월 뒤 ${s.rep.filter(m=>m>=0).length}개 빔${ROLES.some((r,i)=>(s.rep[i]>=0)!==(other.rep[i]>=0))?' · 점선 = 두 경로에서 결과가 갈린 자리':' · 이번 대표 경로에서는 두 방식의 결과가 같음'}</div><hr style="border:0;border-top:1px solid #DCD6CC">
     <div class="small">1,000회 평균</div><div class="big" style="color:${mine?'#B3442B':'#232323'}">약 ${s.mean.toFixed(2)}<small>개</small></div>
     <div class="range" role="img" aria-label="5~95% 범위 ${s.lo}~${s.hi}개"><i style="left:${s.lo*10}%;width:${(s.hi-s.lo)*10}%"></i><b style="left:${s.mean*10}%;background:${mine?'#B3442B':'#232323'}"></b></div>
     <div class="between small"><span>0개</span><span>5~95% 범위 ${s.lo}~${s.hi}개</span><span>10개</span></div></div>`;
-  $('#cmpCols').innerHTML = col('내 유형 · '+R.type, R.lv, R.sim, true) + col('다른 유형 · '+st.cmp, TYPES[st.cmp].rep, O, false);
+  $('#cmpCols').innerHTML = col('내 유형 · '+R.type, R.lv, R.sim, true, O) + col('다른 유형 · '+st.cmp, TYPES[st.cmp].rep, O, false, R.sim);
   const diff = O.mean - R.sim.mean;
   $('#h8a').innerHTML = Math.abs(diff)<0.05 ? '두 방식의 평균이 <span class="acc">거의 같음</span>' : `운영 방식만 바꾸면 <span class="acc">평균 약 ${Math.abs(diff).toFixed(1)}개</span>가 ${diff<0?'덜':'더'} 빔`;
   if (!O.totals || !R.sim.totals){ $('#distLab').textContent='대체 값(미리 계산) 표시 중'; $('#dist').innerHTML=''; $('#distTxt').textContent='계산을 다시 할 수 없어 같은 조건 비교 비율은 표시하지 않음. 평균·범위는 미리 계산한 값임.'; return; }
@@ -660,7 +677,7 @@ function renderCompare(){
   $('#dist').setAttribute('aria-label', `덜 빔 ${pL}%, 같음 ${pS}%, 더 빔 ${pM}%`);
   $('#distTxt').textContent = `덜 빔 ${pL}% · 같음 ${pS}% · 더 빔 ${pM}%. 한 번만 재생하면 결과가 같게 나오는 경우가 많음 — 그래서 한 번의 결과보다 1,000번의 분포를 봄.`;
 }
-$('#cmpSel').onchange = e=>{ st.cmp = e.target.value; renderCompare(); };
+$('#typePick').addEventListener('click', e=>{ const b=e.target.closest('[data-t]'); if(!b || b.classList.contains('mine')) return; st.cmp=b.dataset.t; renderCompare(); $(`#typePick [data-t="${st.cmp}"]`).focus(); });
 $('#coachBtn').onclick = ()=>{ $('#coachBadge').hidden=false; };
 
 /* ---------- S9 면담 카드 ---------- */
